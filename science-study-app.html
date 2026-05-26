@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>science-study-app</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root,[data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.82rem, 0.78rem + 0.28vw, 0.95rem);
+      --text-base: clamp(0.94rem, 0.9rem + 0.2vw, 1.03rem);
+      --text-lg: clamp(1.02rem, 0.98rem + 0.55vw, 1.3rem);
+      --text-xl: clamp(1.32rem, 1.15rem + 1vw, 1.85rem);
+      --text-2xl: clamp(1.8rem, 1.15rem + 2vw, 2.6rem);
+      --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;
+      --bg:#f6f4ef;--surface:#fcfbf8;--surface-2:#f1eee7;--surface-3:#ebe7dd;--line:#d8d2c5;--text:#26231c;--muted:#746f64;--primary:#0b6d73;--primary-2:#d8ece8;--success:#477e28;--error:#9f2f79;--warning:#9a5828;
+      --radius-sm:.65rem;--radius-md:1rem;--radius-lg:1.4rem;--radius-xl:1.8rem;--shadow-1:0 4px 18px rgba(26,24,19,.06);--shadow-2:0 14px 40px rgba(26,24,19,.1);
+      --font-display:'Fraunces', Georgia, serif; --font-body:'Inter', Arial, sans-serif;
+      --sidebar-width: 292px;
+      --sidebar-collapsed: 0px;
+    }
+    [data-theme="dark"] {
+      --bg:#171614;--surface:#1e1c19;--surface-2:#25231f;--surface-3:#2d2a25;--line:#3a352f;--text:#ebe5da;--muted:#b0a99d;--primary:#63a9b0;--primary-2:#24393b;--success:#82b85f;--error:#d46eae;--warning:#ce8c58;--shadow-1:0 4px 18px rgba(0,0,0,.24);--shadow-2:0 14px 40px rgba(0,0,0,.34);
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;min-height:100vh;font:var(--text-base)/1.6 var(--font-body);background:radial-gradient(circle at top right,color-mix(in srgb,var(--primary) 7%, transparent),transparent 28%), var(--bg);color:var(--text)}
+    button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer} h1,h2,h3,p{margin:0}
+    .shell{min-height:100vh;display:grid;grid-template-columns:auto 1fr}
+    .sidebar{position:fixed;left:0;top:0;height:100vh;width:var(--sidebar-width);background:linear-gradient(180deg,var(--surface),var(--surface-2));border-right:1px solid color-mix(in srgb,var(--text) 9%, transparent);box-shadow:var(--shadow-2);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-4);transform:translateX(0);transition:transform .28s ease;z-index:40;overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+    .sidebar.closed{transform:translateX(calc(-1 * var(--sidebar-width) - 10px))}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:30}
+    .overlay.show{opacity:1;pointer-events:auto}
+    .brand{display:flex;align-items:center;gap:var(--space-3);padding:.3rem .2rem .6rem}
+    .brand-mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--primary), color-mix(in srgb,var(--primary) 55%, white));display:grid;place-items:center;color:#fff;box-shadow:var(--shadow-1);flex:0 0 auto}
+    .brand-copy h1{font-family:var(--font-display);font-size:var(--text-lg);line-height:1.05}
+    .brand-copy p{font-size:.72rem;color:var(--muted);margin-top:.18rem}
+    .sidebar-section{background:color-mix(in srgb,var(--surface) 74%, transparent);border:1px solid color-mix(in srgb,var(--text) 8%, transparent);border-radius:var(--radius-lg);padding:.8rem}
+    .sidebar-label{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.7rem;font-weight:700}
+    .nav-stack,.topic-stack{display:grid;gap:.55rem}
+    .nav-btn,.topic-btn,.action-btn,.control-btn,.answer-btn,.file-label{width:100%;border:1px solid var(--line);background:var(--surface);padding:.75rem .9rem;border-radius:var(--radius-md);text-align:left;min-height:40px;transition:transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease}
+    .nav-btn:hover,.topic-btn:hover,.action-btn:hover,.control-btn:hover,.answer-btn:hover,.file-label:hover{transform:translateY(-1px);background:var(--surface-2)}
+    .nav-btn.active,.topic-btn.active{background:color-mix(in srgb,var(--primary) 12%, var(--surface));border-color:color-mix(in srgb,var(--primary) 35%, var(--line));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 18%, transparent)}
+    .split-row{display:flex;gap:.55rem}.split-row > *{flex:1}
+    .main{position:relative;margin-left:var(--sidebar-width);min-width:0;transition:margin-left .28s ease;padding:var(--space-4);z-index:1}
+    .main.expanded{margin-left:0}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
+    .topbar-left,.topbar-right{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+    .icon-btn,.theme-btn{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-1)}
+    .hero{display:grid;grid-template-columns:1.2fr .9fr;gap:var(--space-4);margin-bottom:var(--space-4)}
+    .panel{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 94%, transparent),var(--surface));border:1px solid color-mix(in srgb,var(--text) 10%, transparent);border-radius:var(--radius-xl);box-shadow:var(--shadow-1);padding:1.1rem}
+    .hero-title{font-family:var(--font-display);font-size:var(--text-2xl);line-height:1.04;max-width:11ch;margin-bottom:.7rem}
+    .hero p{color:var(--muted);max-width:58ch}
+    .button-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:var(--space-4)}
+    .action-btn.primary{background:var(--primary);border-color:transparent;color:white}
+    .action-btn.primary:hover{background:color-mix(in srgb,var(--primary) 88%, black)}
+    .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;margin-top:var(--space-4)}
+    .metric{padding:.9rem;border-radius:var(--radius-lg);background:var(--surface-2);border:1px solid color-mix(in srgb,var(--text) 8%, transparent)}
+    .metric .num{font-size:var(--text-lg);font-weight:800;display:block}
+    .metric .lab{font-size:var(--text-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .views{display:grid;gap:var(--space-4)} .view{display:none}.view.active{display:block}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-4)}
+    .section-head h2{font-size:var(--text-xl);font-family:var(--font-display);line-height:1.05}
+    .soft{color:var(--muted)}
+    .progress-wrap{display:grid;gap:.45rem}.progress-head{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--text-sm);color:var(--muted)}
+    .progress{height:14px;background:var(--surface-3);border-radius:999px;border:1px solid var(--line);overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--primary), color-mix(in srgb,var(--primary) 65%, white));transition:width .25s ease}
+    .pill{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .7rem;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:var(--text-xs);font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    .question{font-size:var(--text-lg);margin:1rem 0 .85rem;max-width:48ch}
+    .answers{display:grid;gap:.8rem}.answer-btn.correct{background:color-mix(in srgb,var(--success) 16%, var(--surface));border-color:var(--success)} .answer-btn.wrong{background:color-mix(in srgb,var(--error) 12%, var(--surface));border-color:var(--error)}
+    .feedback{margin-top:1rem;padding:1rem 1.1rem;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid color-mix(in srgb,var(--text) 8%, transparent)}
+    .flashcard{perspective:1200px;min-height:320px}.flash-inner{position:relative;min-height:320px;transform-style:preserve-3d;transition:transform .56s cubic-bezier(.2,.8,.2,1)}.flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+    .flash-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius-xl);padding:var(--space-6);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,var(--surface),var(--surface-2));border:1px solid color-mix(in srgb,var(--text) 10%, transparent)} .flash-face.back{transform:rotateY(180deg)}
+    .flash-term{font-family:var(--font-display);font-size:var(--text-xl);line-height:1.08;margin:.65rem 0}.flash-def{font-size:1rem;max-width:48ch}
+    textarea{width:100%;min-height:190px;padding:.9rem 1rem;border-radius:var(--radius-lg);border:1px solid var(--line);background:var(--surface-2);resize:vertical}
+    .rubric,.list{display:grid;gap:.8rem}.rubric-item,.review-item,.history-item{padding:.9rem;border-radius:var(--radius-lg);background:var(--surface-2);border:1px solid color-mix(in srgb,var(--text) 7%, transparent)}
+    .subgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+    .mini-note{font-size:var(--text-sm);color:var(--muted)}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .hidden{display:none!important}
+    input[type='file']{display:none}
+    @media (max-width: 980px){
+      .hero,.subgrid{grid-template-columns:1fr}
+      .main{margin-left:0}
+      .sidebar{transform:translateX(calc(-1 * var(--sidebar-width) - 10px))}
+      .sidebar.open-mobile{transform:translateX(0)}
+    }
+    @media (max-width: 640px){
+      .main,.sidebar{padding:var(--space-3)}
+      .metrics{grid-template-columns:1fr 1fr}
+      .hero-title{max-width:12ch}
+      .button-row,.topbar-right,.topbar-left{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 7h7M9 11h7M9 15h4"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Science Study</h1>
+          <p>Topics, quiz, flashcards, writing, and review.</p>
+        </div>
+      </div>
+
+      <section class="sidebar-section">
+        <div class="sidebar-label">Sections</div>
+        <div class="nav-stack" id="modeList"></div>
+      </section>
+
+      <section class="sidebar-section">
+        <div class="sidebar-label">Topics</div>
+        <div class="topic-stack" id="topicList"></div>
+      </section>
+
+      <section class="sidebar-section">
+        <div class="sidebar-label">Quick actions</div>
+        <div class="nav-stack">
+          <button class="control-btn" id="redoWrongBtn">Redo wrong questions</button>
+          <button class="control-btn" id="resetSessionBtn">Reset session</button>
+          <button class="control-btn" id="exportBtn">Export results JSON</button>
+          <label class="file-label" for="importFile">Import results JSON</label>
+          <input id="importFile" type="file" accept="application/json" />
+        </div>
+      </section>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main" id="mainArea">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="menuToggle" aria-label="Toggle sidebar">☰</button>
+          <div>
+            <div class="pill" id="currentTopicPill">All topics</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+        </div>
+      </div>
+
+      <section class="hero">
+        <article class="panel">
+          <div class="pill">Adaptive study dashboard</div>
+          <h1 class="hero-title">Make revision feel more like an app.</h1>
+          <p id="currentTopicSummary">All topics selected. Mix biology, chemistry, and physics in one study space, or lock into one topic and focus hard.</p>
+          <div class="button-row">
+            <button class="action-btn primary" data-open-mode="quiz">Start quiz</button>
+            <button class="action-btn" data-open-mode="flashcards">Study flashcards</button>
+            <button class="action-btn" data-open-mode="written">Write long responses</button>
+            <button class="action-btn" data-open-mode="review">Review weak areas</button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-head" style="margin-bottom:1rem;">
+            <div>
+              <h2>Study snapshot</h2>
+              <p class="soft">Live progress from your current session.</p>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span class="lab">Answered</span><span class="num" id="statAnswered">0</span></div>
+            <div class="metric"><span class="lab">Accuracy</span><span class="num" id="statAccuracy">0%</span></div>
+            <div class="metric"><span class="lab">Need revisit</span><span class="num" id="statWrong">0</span></div>
+            <div class="metric"><span class="lab">Written tasks</span><span class="num" id="statWritten">0</span></div>
+          </div>
+          <div class="progress-wrap" style="margin-top:1rem;">
+            <div class="progress-head"><span>Topic mastery</span><span id="topicProgressText">0%</span></div>
+            <div class="progress"><div class="bar" id="topicProgressBar"></div></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="views">
+        <section class="view active" id="homeView">
+          <article class="panel" style="margin-bottom:1rem;">
+            <div class="section-head">
+              <div>
+                <h2>Content knowledge boost</h2>
+                <p class="soft">Use these mini study notes before you quiz yourself.</p>
+              </div>
+            </div>
+            <div class="list" id="knowledgeList"></div>
+          </article>
+
+          <article class="panel">
+            <div class="section-head">
+              <div>
+                <h2>How to use this</h2>
+                <p class="soft">Switch sections from the left sidebar. Hide the sidebar when you want more space, then bring it back with the menu button.</p>
+              </div>
+            </div>
+            <div class="subgrid">
+              <div class="review-item"><strong>Quiz mode</strong><p class="mini-note">Fast multiple-choice recall with a progress bar and instant feedback.</p></div>
+              <div class="review-item"><strong>Flashcards</strong><p class="mini-note">Flip cards to test memory before reading the answer.</p></div>
+              <div class="review-item"><strong>Long responses</strong><p class="mini-note">Practise exam-style explanation questions with a rubric underneath.</p></div>
+              <div class="review-item"><strong>Review mode</strong><p class="mini-note">See weak areas and use redo-wrong-questions for targeted revision.</p></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="quizView">
+          <article class="panel">
+            <div class="section-head">
+              <div>
+                <div class="pill" id="quizTopicBadge">Topic</div>
+                <h2>Quiz practice</h2>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-head"><span>Quiz progress</span><span id="quizProgressText">0 / 0</span></div>
+              <div class="progress"><div class="bar" id="quizProgressBar"></div></div>
+            </div>
+            <p class="question" id="quizQuestion"></p>
+            <div class="answers" id="quizAnswers"></div>
+            <div class="feedback hidden" id="quizFeedback"></div>
+            <div class="button-row">
+              <button class="action-btn primary" id="nextQuizBtn">Next question</button>
+              <button class="action-btn" id="shuffleQuizBtn">Shuffle set</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="flashcardsView">
+          <article class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Flashcard study</h2>
+                <p class="soft">Tap the card to flip it.</p>
+              </div>
+            </div>
+            <div class="progress-wrap" style="margin-bottom:1rem;">
+              <div class="progress-head"><span>Flashcard progress</span><span id="flashProgressText">0 / 0</span></div>
+              <div class="progress"><div class="bar" id="flashProgressBar"></div></div>
+            </div>
+            <div class="flashcard" id="flashcard">
+              <div class="flash-inner">
+                <article class="flash-face front">
+                  <div class="pill" id="flashTopic"></div>
+                  <div class="flash-term" id="flashFront"></div>
+                  <p class="soft">Tap to reveal the answer.</p>
+                </article>
+                <article class="flash-face back">
+                  <div class="pill">Answer</div>
+                  <p class="flash-def" id="flashBack"></p>
+                  <p class="soft" style="margin-top:1rem;">Tap again to flip back.</p>
+                </article>
+              </div>
+            </div>
+            <div class="button-row">
+              <button class="action-btn" id="prevFlashBtn">Previous</button>
+              <button class="action-btn primary" id="flipFlashBtn">Flip card</button>
+              <button class="action-btn" id="nextFlashBtn">Next</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="writtenView">
+          <article class="panel">
+            <div class="section-head">
+              <div>
+                <div class="pill" id="writtenTopicBadge">Written response</div>
+                <h2 id="writtenPrompt"></h2>
+              </div>
+            </div>
+            <textarea id="writtenAnswer" placeholder="Write a full answer here using definitions, relationships, and examples."></textarea>
+            <div class="button-row">
+              <button class="action-btn primary" id="saveWrittenBtn">Save response</button>
+              <button class="action-btn" id="nextWrittenBtn">Next prompt</button>
+            </div>
+            <div class="rubric" id="writtenRubric" style="margin-top:1rem;"></div>
+          </article>
+        </section>
+
+        <section class="view" id="reviewView">
+          <div class="subgrid">
+            <article class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>What to revisit</h2>
+                  <p class="soft">Missed questions are saved here for targeted revision.</p>
+                </div>
+              </div>
+              <div class="list" id="reviewList"></div>
+            </article>
+            <article class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>Saved history</h2>
+                  <p class="soft">Imported or exported progress snapshots appear here.</p>
+                </div>
+              </div>
+              <div class="list" id="historyList"></div>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+<script>
+const topics = {
+  "Body Systems": [
+    ["Body system","A group of organs that work together to perform a particular function in the body."],
+    ["Organ","A structure made of different tissues working together for a specific job."],
+    ["Tissue","A group of similar cells that work together to perform a function."],
+    ["Cell","The basic structural and functional unit of life."],
+    ["Respiratory system","The body system responsible for breathing and gas exchange (oxygen in, carbon dioxide out)."],
+    ["Circulatory system","The body system that transports blood, oxygen, nutrients, hormones and wastes around the body."],
+    ["Excretory system","The body system that removes waste products from the body."],
+    ["Nervous system","The body system that detects stimuli and sends fast signals to control responses."],
+    ["Endocrine system","The body system that uses hormones to regulate body processes more slowly over time."],
+    ["Digestive system","The system that breaks down food and absorbs nutrients."],
+    ["Reproductive system","Organs that work together to produce offspring."],
+    ["Lungs","The main organs of the respiratory system where gas exchange occurs."],
+    ["Heart","A muscular organ that pumps blood around the body."],
+    ["Kidney","An organ that filters blood and helps remove waste as urine."],
+    ["Hormone","A chemical messenger carried in the blood to target organs or cells."],
+    ["Gas exchange","The movement of oxygen into the body and carbon dioxide out of the body."]
+  ],
+  "Homeostasis & Feedback": [
+    ["Homeostasis","The maintenance of a stable internal environment in the body."],
+    ["Stimulus","A change in the internal or external environment detected by the body."],
+    ["External stimulus","A change from outside the body (e.g. temperature, light, danger)."],
+    ["Internal stimulus","A change inside the body (e.g. blood glucose concentration)."],
+    ["Receptor","A cell or organ that detects a stimulus."],
+    ["Command centre (control centre)","The part of the body that processes information and decides on a response."],
+    ["Effector","A muscle or gland that produces a response to a stimulus."],
+    ["Stimulus-response model","A step-by-step process explaining how the body detects and responds to stimuli."],
+    ["Regulation","The process of adjusting body conditions to maintain balance."],
+    ["Feedback mechanism","A process that uses the result of an action to control future actions."],
+    ["Negative feedback","A mechanism that reverses a change to restore normal conditions."],
+    ["Positive feedback","A mechanism that amplifies a change to drive a process to completion."],
+    ["Set point","The normal target value for a controlled internal condition."],
+    ["Thermoregulation","The control of body temperature within a safe range."],
+    ["Blood glucose","The amount of glucose present in the blood."],
+    ["Shivering","Rapid muscle contractions that help generate heat."],
+    ["Sweating","Release of sweat from glands to help cool the body."],
+    ["Vasodilation","Widening of blood vessels near the skin to increase heat loss."],
+    ["Vasoconstriction","Narrowing of blood vessels near the skin to reduce heat loss."]
+  ],
+  "Nervous System": [
+    ["Nervous system (CNS)","The brain and spinal cord, responsible for processing information."],
+    ["Nervous system (PNS)","All nerves outside the brain and spinal cord that connect the CNS to the body."],
+    ["Somatic nervous system","Controls voluntary movements of skeletal muscles."],
+    ["Autonomic nervous system","Controls involuntary actions such as heart rate and digestion."],
+    ["Neuron","A specialised cell that transmits electrical signals."],
+    ["Sensory neuron","A neuron that carries information from receptors to the CNS."],
+    ["Interneuron","A neuron that connects sensory and motor neurons within the CNS."],
+    ["Motor neuron","A neuron that carries signals from the CNS to effectors."],
+    ["Reflex","A rapid, automatic response to a stimulus."],
+    ["Reflex arc","The pathway taken by nerve impulses during a reflex action."],
+    ["Action potential","An electrical signal that travels along a neuron."],
+    ["Myelin sheath","A fatty covering that increases the speed of signal transmission along a neuron."],
+    ["Synapse","The gap between two neurons where chemical communication occurs."],
+    ["Neurotransmitter","A chemical that transmits signals across a synapse."],
+    ["Threshold potential","The minimum level of stimulation needed to trigger an action potential."],
+    ["Axon","The long part of a neuron that carries impulses away from the cell body."],
+    ["Dendrite","A branch-like part of a neuron that receives signals."],
+    ["Cell body","The part of a neuron containing the nucleus and most organelles."],
+    ["Receptor site","A specific region on a cell membrane where neurotransmitters bind."],
+    ["Mechanoreceptor","A receptor that detects pressure, touch, or stretch."],
+    ["Nociceptor","A receptor that detects pain or tissue damage."]
+  ],
+  "Endocrine System": [
+    ["Endocrine gland","An organ that produces and releases hormones."],
+    ["Hormone","A chemical messenger carried in the blood to target organs or cells."],
+    ["Target cell","A cell with receptors that respond to a specific hormone."],
+    ["Insulin","A hormone that lowers blood glucose by helping cells take in glucose."],
+    ["Glucagon","A hormone that raises blood glucose by stimulating glucose release into blood."],
+    ["Pancreas","An organ that produces insulin and glucagon to regulate blood glucose."],
+    ["Oestrogen","A hormone involved in development of female characteristics and menstrual cycle regulation."],
+    ["Progesterone","A hormone that helps prepare and maintain the uterus lining."],
+    ["Menstrual cycle","A repeating monthly cycle of changes in the female reproductive system."],
+    ["Diabetes","A disorder in which blood glucose regulation does not function normally."],
+    ["Feedback loop","A cycle in which hormone effects help regulate further hormone release."]
+  ],
+  "Reproduction": [
+    ["Gamete","A sex cell (sperm or egg) used in reproduction."],
+    ["Sexual reproduction","Reproduction involving two parents and fusion of gametes."],
+    ["Asexual reproduction","Reproduction involving one parent with no fusion of gametes."],
+    ["Genetic variation","Differences in genetic traits among offspring."],
+    ["Number of offspring","How many offspring are produced in a reproductive event or time period."],
+    ["Gestation period","The length of time an offspring develops inside the parent."],
+    ["Energy requirement","The amount of energy needed to produce and raise offspring."],
+    ["Sperm cell","The male gamete, adapted for movement and delivering genetic material."],
+    ["Egg cell","The female gamete, adapted to provide nutrients and genetic material."],
+    ["Fertilisation","Fusion of male and female gametes to form a zygote."],
+    ["Zygote","The first cell formed after fertilisation."],
+    ["Embryo","An early developing stage of an organism after fertilisation."],
+    ["Variation","Differences in characteristics between individuals of the same species."],
+    ["r-strategist","An organism that produces many offspring with low parental investment."],
+    ["K-strategist","An organism that produces fewer offspring with higher parental investment."]
+  ],
+  "Digestion & Nutrients": [
+    ["Mechanical digestion","The physical breakdown of food into smaller pieces."],
+    ["Chemical digestion","The breakdown of food using enzymes."],
+    ["Nutrient","A substance needed by the body for energy, growth, and repair."],
+    ["Macronutrient","A nutrient required in large amounts (carbohydrates, proteins, lipids)."],
+    ["Micronutrient","A nutrient required in small amounts (vitamins, minerals)."],
+    ["Absorption","Movement of digested nutrients into the bloodstream or lymph."],
+    ["Assimilation","Use of absorbed nutrients by cells for energy, growth or repair."],
+    ["Enzyme","A biological catalyst that speeds up chemical reactions."],
+    ["Carbohydrate","A macronutrient used mainly as an energy source."],
+    ["Protein","A macronutrient made of amino acids, important for growth and repair."],
+    ["Lipid","A macronutrient including fats and oils, used for energy storage and membranes."],
+    ["Glucose","A simple sugar produced from digestion of carbohydrates."],
+    ["Amino acid","A small molecule produced when proteins are digested."],
+    ["Fatty acid","A small molecule produced when lipids are digested."],
+    ["Glycerol","A small molecule produced along with fatty acids when lipids are digested."],
+    ["Bile","A substance that emulsifies fats into smaller droplets."],
+    ["Lipase","An enzyme that breaks down lipids."],
+    ["Amylase","An enzyme that breaks down starch into smaller sugars."],
+    ["Protease","An enzyme that breaks down proteins into peptides or amino acids."],
+    ["Small intestine","The organ where most chemical digestion and absorption occur."],
+    ["Villus","A finger-like projection in the small intestine that increases surface area."],
+    ["Fibre","A non-nutrient that helps food move smoothly through the digestive system."],
+    ["Water","A non-nutrient essential for transport, digestion, and chemical reactions in the body."]
+  ],
+  "Diffusion": [
+    ["Diffusion","Movement of particles from high concentration to low concentration without energy."],
+    ["Concentration gradient","A difference in concentration between two areas."],
+    ["Surface area","The total area of the outer surface of an object or cell."],
+    ["Volume","The amount of space an object or cell occupies."],
+    ["Surface area-to-volume ratio","A comparison of surface area to volume that affects diffusion efficiency."],
+    ["Exchange surface","A specialised surface adapted to allow efficient movement of substances."],
+    ["Alveolus","A tiny air sac in the lungs where gas exchange occurs."],
+    ["Membrane","A thin barrier through which some substances can pass."],
+    ["Efficient diffusion","Fast movement of particles due to favourable conditions such as high SA:V ratio."]
+  ],
+  "Electricity": [
+    ["Electricity","A form of energy resulting from moving electric charges."],
+    ["Charge","A property of matter that causes it to experience electric forces (positive or negative)."],
+    ["Circuit","A closed path through which electric charges can flow."],
+    ["Closed Circuit","A complete circuit where current can flow."],
+    ["Open Circuit","A broken circuit where current cannot flow."],
+    ["Conductor","A material that allows electric charge to flow easily."],
+    ["Insulator","A material that resists the flow of electric charge."],
+    ["Current","The flow of electric charge through a conductor."],
+    ["Resistance","How much a material opposes the flow of electric current."],
+    ["Series","Circuit where components are connected one after another in a single path."],
+    ["Parallel","Circuit where components are connected along separate branches."],
+    ["Voltage","The electrical potential difference that drives current."],
+    ["Power","Rate at which electrical energy is transferred."],
+    ["Ammeter","Instrument that measures electric current in a circuit."],
+    ["Voltmeter","Instrument that measures voltage in a circuit."],
+    ["Battery","A device that supplies electrical energy to a circuit."],
+    ["Electron","A negatively charged particle involved in electric current."],
+    ["Static electricity","A build-up of charge on the surface of an object."],
+    ["Electric field","The region around a charged object where electric forces act."],
+    ["DC","Direct current, where charge flows in one direction."],
+    ["AC","Alternating current, where charge repeatedly changes direction."],
+    ["Ohm","The unit of electrical resistance."],
+    ["Short circuit","An unintended low-resistance path that allows too much current to flow."]
+  ],
+  "Waves & Heat": [
+    ["Wave","A disturbance that transfers energy without transferring matter."],
+    ["Amplitude","Maximum displacement of a wave from its rest position."],
+    ["Frequency","Number of waves passing a point per second."],
+    ["Hertz","The unit used to measure frequency."],
+    ["Wavelength","Distance between consecutive identical points on a wave."],
+    ["Transverse","A wave where oscillation is perpendicular to energy transfer."],
+    ["Longitudinal","A wave where oscillation is parallel to energy transfer."],
+    ["Compression","A region of a longitudinal wave where particles are close together."],
+    ["Rarefaction","A region of a longitudinal wave where particles are spread apart."],
+    ["Crest","The highest point of a transverse wave."],
+    ["Trough","The lowest point of a transverse wave."],
+    ["Period","The time taken for one complete wave cycle."],
+    ["Velocity","The speed of a wave in a given direction."],
+    ["Heat","Energy transferred from a hotter object to a colder object."],
+    ["Temperature","A measure of the average kinetic energy of particles in a substance."],
+    ["Conduction","Heat transfer through direct contact between particles."],
+    ["Convection","Heat transfer by the movement of fluids."],
+    ["Radiation","Heat transfer through electromagnetic waves."],
+    ["Electromagnetic wave","A wave that can travel through a vacuum."],
+    ["Electromagnetic spectrum","The full range of electromagnetic waves."],
+    ["Infrared","Electromagnetic radiation commonly associated with heat transfer."],
+    ["Visible light","The part of the electromagnetic spectrum detectable by the human eye."],
+    ["Ultraviolet","Electromagnetic radiation with shorter wavelength than visible light."],
+    ["Medium","A material through which a wave can travel."],
+    ["Zero displacement position","The rest position of a wave."],
+    ["Energy transfer","The movement of energy from one place to another."],
+    ["Thermal conductor","A material that transfers heat efficiently."],
+    ["Thermal insulator","A material that slows the transfer of heat."]
+  ],
+  "Chemistry": [
+    ["Law of Conservation of Mass","Mass is neither created nor destroyed in a chemical reaction."],
+    ["Reactant","Substance present at the start of a chemical reaction."],
+    ["Product","Substance formed in a chemical reaction."],
+    ["Word equation","Description of a chemical reaction using the names of substances."],
+    ["Chemical Equation","Representation of a chemical reaction using chemical symbols and formulas."],
+    ["Balanced Chemical Equation","A chemical equation where the number of atoms of each element is equal on both sides."],
+    ["Reactivity Series","List of metals ordered by their tendency to react."],
+    ["Extraction from ore","The process of obtaining a metal from its mineral compound."],
+    ["Exothermic reaction","Chemical reaction that releases energy."],
+    ["Endothermic reaction","Chemical reaction that absorbs energy."],
+    ["Activation Energy","Minimum energy required to start a chemical reaction."],
+    ["Acid","A substance that donates hydrogen ions in water and has pH less than 7."],
+    ["Base","A substance that accepts hydrogen ions or provides hydroxide ions in water."],
+    ["Alkali","A soluble base that produces hydroxide ions in water."],
+    ["Indicator","Substance that changes colour depending on the pH of a solution."],
+    ["pH Scale","Scale from 0 to 14 that measures how acidic or basic a solution is."],
+    ["Neutralisation reaction","Reaction between an acid and a base to form salt and water."],
+    ["Concentration","The amount of solute in a given volume of solution."],
+    ["Atom","The smallest particle of an element that keeps its chemical identity."],
+    ["Molecule","A group of atoms chemically bonded together."],
+    ["Element","A pure substance made of only one type of atom."],
+    ["Compound","A substance made of two or more different elements chemically bonded."],
+    ["Catalyst","A substance that speeds up a reaction without being used up."],
+    ["Neutral","A substance with pH 7, neither acidic nor basic."],
+    ["Hydrogen test","A test that identifies hydrogen gas using a squeaky pop with a lit splint."],
+    ["Carbon dioxide test","A test that identifies carbon dioxide by turning limewater milky."]
+  ]
+};
+
+const knowledgeCards = {
+  "Body Systems": [
+    { title:"System links", body:"Body systems do not work alone. The respiratory and circulatory systems work together to deliver oxygen, while the digestive system provides nutrients and the excretory system removes wastes." },
+    { title:"Disease thinking", body:"When studying a disorder, connect symptoms to the normal function of the system. Ask what the organ usually does, what has changed, and how that change causes the visible symptoms." }
+  ],
+  "Homeostasis & Feedback": [
+    { title:"5-step model", body:"A strong response explanation usually follows this order: stimulus, receptor, command centre, effector, response. Use that same sequence when writing exam answers." },
+    { title:"Negative vs positive feedback", body:"Negative feedback pushes conditions back toward normal. Positive feedback pushes the change further in the same direction until the process is completed." }
+  ],
+  "Nervous System": [
+    { title:"Fast signalling", body:"The nervous system is designed for speed. Electrical signals travel along neurons, and chemical neurotransmitters pass the signal across synapses." },
+    { title:"Reflexes", body:"Reflexes are protective because they are rapid and automatic. Many reflexes are processed through the spinal cord before the brain becomes fully aware of the event." }
+  ],
+  "Endocrine System": [
+    { title:"Slow but lasting", body:"Hormonal control is usually slower than nervous control because hormones travel in the bloodstream, but the effects can last longer." },
+    { title:"Blood glucose control", body:"Insulin lowers blood glucose and glucagon raises it. Together they act in a negative feedback system to keep glucose within a safe range." }
+  ],
+  "Reproduction": [
+    { title:"Trade-offs", body:"Sexual reproduction increases variation, which can help survival in changing environments. Asexual reproduction is faster and needs only one parent, but offspring are genetically similar." },
+    { title:"Gamete structure", body:"Sperm are small and motile for movement, while egg cells are larger and contain nutrients to support early development." }
+  ],
+  "Digestion & Nutrients": [
+    { title:"Digestion sequence", body:"Mechanical digestion increases surface area, making chemical digestion more efficient. Enzymes then break large molecules into small absorbable molecules." },
+    { title:"Absorption vs assimilation", body:"Absorption is movement into the blood or lymph. Assimilation is what cells do with those absorbed nutrients afterward." }
+  ],
+  "Diffusion": [
+    { title:"Why SA:V matters", body:"As objects get larger, volume increases faster than surface area. That means large cells have relatively less surface through which substances can diffuse." },
+    { title:"Biological examples", body:"Alveoli in the lungs and villi in the small intestine are specialised exchange surfaces because they provide large surface area for rapid diffusion or absorption." }
+  ],
+  "Electricity": [
+    { title:"Circuit basics", body:"Current only flows in a complete circuit. If the path is broken, the circuit is open and current stops." },
+    { title:"Series and parallel", body:"In series circuits, components share one path. In parallel circuits, each branch provides a separate path, which changes brightness and reliability." }
+  ],
+  "Waves & Heat": [
+    { title:"Wave relationships", body:"Wave speed, frequency, and wavelength are linked. If speed stays constant, higher frequency means shorter wavelength." },
+    { title:"Heat transfer", body:"Conduction needs particle contact, convection needs fluid movement, and radiation can travel through space as electromagnetic waves." }
+  ],
+  "Chemistry": [
+    { title:"Balancing equations", body:"Balancing equations does not change the substances present. It only changes the coefficients so that atom numbers match on both sides." },
+    { title:"Acids and bases", body:"Acids have pH below 7, bases have pH above 7, and neutral solutions sit at pH 7. Indicators help reveal where a solution sits on the pH scale." }
+  ]
+};
+const writtenPrompts = [
+{ topic:'Body Systems', prompt:'Explain how one major body system normally works, then describe a disorder that affects it, including symptoms, diagnosis, treatment, and effects on other systems.', rubric:['Name the system and its normal function.','Explain what is going wrong inside the body.','Link symptoms to the underlying physiological cause.','Include diagnosis, treatment, and effects on other systems.'] },
+{ topic:'Homeostasis & Feedback', prompt:'Use the 5-step stimulus-response model to explain how the body responds to either temperature change, light change, danger, or blood glucose change.', rubric:['Identify the stimulus clearly.','Name the receptor, command centre, and effector.','Describe the response in order.','Explain how the response helps maintain homeostasis.'] },
+{ topic:'Homeostasis & Feedback', prompt:'Compare negative feedback and positive feedback, then apply them to one negative feedback example and one positive feedback example.', rubric:['Define both feedback types accurately.','Explain the key difference.','Use one real biological example for each.','Show how the mechanism changes the original stimulus.'] },
+{ topic:'Nervous System', prompt:'Explain how a reflex arc works from stimulus detection to effector response, and why reflexes are faster than many conscious responses.', rubric:['Use receptor, sensory neuron, interneuron, motor neuron, and effector.','Explain the path of the signal.','Mention the role of the CNS.','Explain why the response is rapid.'] },
+{ topic:'Nervous System', prompt:'Describe how an action potential is generated and transmitted, then explain how myelin sheath, neuron diameter, synapse, neurotransmitters, and threshold potential affect communication.', rubric:['Describe trigger and transmission.','Explain threshold potential clearly.','Describe the synapse and neurotransmitters.','Explain the effect of myelin sheath and diameter on speed.'] },
+{ topic:'Reproduction', prompt:'Compare sexual and asexual reproduction using genetic variation, number of offspring, gestation period, and energy requirement.', rubric:['Cover all four required comparison categories.','State at least one advantage and disadvantage of each type.','Explain rather than list.','Use correct biological vocabulary.'] },
+{ topic:'Digestion & Nutrients', prompt:'Explain the difference between mechanical digestion and chemical digestion, then describe how nutrients are broken down, absorbed, and assimilated.', rubric:['Define mechanical and chemical digestion.','Include the role of enzymes.','Distinguish absorption from assimilation.','Refer to macronutrients and their smaller molecules.'] },
+{ topic:'Diffusion', prompt:'Explain diffusion and why surface area-to-volume ratio matters in organisms, including why multicellular organisms need specialised exchange surfaces.', rubric:['Define diffusion accurately.','Explain SA:V ratio.','Compare small and large cells.','Give at least one biological example.'] },
+{ topic:'Electricity', prompt:'Explain the relationship between voltage, current, and resistance, then compare series and parallel circuits.', rubric:['Define voltage, current, and resistance.','Explain their relationship clearly.','Compare current flow and component behaviour in series and parallel.','Use correct circuit terminology.'] },
+{ topic:'Waves & Heat', prompt:'Explain what a wave is, then describe how wavelength, frequency, and wave speed are related. Include whether the wave is transverse or longitudinal when relevant.', rubric:['Define wave and energy transfer.','Use wavelength, frequency, and speed correctly.','Differentiate transverse and longitudinal waves.','Give at least one example.'] },
+{ topic:'Chemistry', prompt:'Explain the Law of Conservation of Mass and show how it is used when balancing chemical equations.', rubric:['State the law correctly.','Link it to atom counts in equations.','Explain why balancing matters.','Use a clear example structure even if you do not write a full equation.'] }
+];
+const state = { selectedTopic:'All', currentMode:'home', quizSet:[], quizIndex:0, flashSet:[], flashIndex:0, writtenSet:[], writtenIndex:0, wrongRedoMode:false, session:{ answered:0, correct:0, wrongQuestions:[], writtenResponses:[], topicStats:{}, history:[] } };
+const $ = id => document.getElementById(id);
+const shuffle = arr => [...arr].sort(()=>Math.random()-0.5);
+const uniqueWrong = list => [...new Map(list.map(q => [q.id, q])).values()];
+function getAllCards(){ return Object.entries(topics).flatMap(([topic, entries]) => entries.map(([term, def]) => ({ id: topic+'::'+term, topic, term, def }))); }
+function getFilteredCards(){ const cards = getAllCards(); return state.selectedTopic==='All' ? cards : cards.filter(c => c.topic===state.selectedTopic); }
+function buildQuizSet(cards){ return shuffle(cards).map(card => { const pool = getAllCards().filter(c => c.id!==card.id).map(c => c.def); const options = shuffle([card.def, ...shuffle(pool).slice(0,3)]); return {...card, question:`Which definition best matches \"${card.term}\"?`, options, answer:card.def}; }); }
+function ensureTopicStat(topic){ if(!state.session.topicStats[topic]) state.session.topicStats[topic] = { answered:0, correct:0, wrong:0 }; }
+function recordQuizResult(q, correct){ state.session.answered++; if(correct) state.session.correct++; ensureTopicStat(q.topic); state.session.topicStats[q.topic].answered++; state.session.topicStats[q.topic][correct ? 'correct' : 'wrong']++; if(!correct) state.session.wrongQuestions.push(q); updateStats(); }
+function openView(mode){ state.currentMode = mode; document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); $(mode==='home' ? 'homeView' : mode+'View').classList.add('active'); document.querySelectorAll('#modeList .nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.mode===mode)); if(mode==='quiz') initQuiz(); if(mode==='flashcards') initFlashcards(); if(mode==='written') initWritten(); if(mode==='review') renderReview(); if(window.innerWidth <= 980) closeSidebar(); }
+function renderTopicButtons(){ const wrap = $('topicList'); wrap.innerHTML=''; ['All', ...Object.keys(topics)].forEach(topic => { const btn=document.createElement('button'); btn.className='topic-btn'+(state.selectedTopic===topic?' active':''); btn.textContent=topic; btn.onclick=()=>{ state.selectedTopic=topic; renderTopicButtons(); updateTopicSummary(); if(['quiz','flashcards','written','review'].includes(state.currentMode)) openView(state.currentMode); }; wrap.appendChild(btn); }); }
+function renderModeButtons(){ const modes=[['home','Home'],['quiz','Quiz'],['flashcards','Flashcards'],['written','Long response'],['review','Review']]; const wrap=$('modeList'); wrap.innerHTML=''; modes.forEach(([mode,label])=>{ const btn=document.createElement('button'); btn.className='nav-btn'+(state.currentMode===mode?' active':''); btn.dataset.mode=mode; btn.textContent=label; btn.onclick=()=>openView(mode); wrap.appendChild(btn); }); }
+function renderKnowledge(){ const list=$('knowledgeList'); if(!list) return; const selected = state.selectedTopic==='All' ? Object.entries(knowledgeCards).flatMap(([topic,cards]) => cards.map(card => ({topic,...card}))).slice(0,8) : (knowledgeCards[state.selectedTopic] || []).map(card => ({topic:state.selectedTopic,...card})); list.innerHTML = selected.length ? selected.map(card => `<div class="review-item"><strong>${card.title}</strong><div class="mini-note">${card.topic}</div><p>${card.body}</p></div>`).join('') : '<div class="review-item">No knowledge cards for this topic yet.</div>'; }
+function updateTopicSummary(){ $('currentTopicSummary').textContent = state.selectedTopic==='All' ? 'All topics selected. Mix biology, chemistry, and physics in one study space, or lock into one topic and focus hard.' : state.selectedTopic + ' selected. Quiz, flashcards, long responses, and weak-area review now focus on this topic.'; $('currentTopicPill').textContent = state.selectedTopic==='All' ? 'All topics' : state.selectedTopic; renderKnowledge(); }
+function initQuiz(){ state.wrongRedoMode = false; state.quizSet = buildQuizSet(getFilteredCards()); state.quizIndex = 0; renderQuizQuestion(); }
+function renderQuizQuestion(){ const q=state.quizSet[state.quizIndex]; if(!q){ $('quizQuestion').textContent='No questions available for this topic yet.'; $('quizAnswers').innerHTML=''; return; } $('quizTopicBadge').textContent = q.topic + (state.wrongRedoMode ? ' • redo set' : ''); $('quizQuestion').textContent=q.question; $('quizFeedback').classList.add('hidden'); const answers=$('quizAnswers'); answers.innerHTML=''; q.options.forEach(opt=>{ const btn=document.createElement('button'); btn.className='answer-btn'; btn.textContent=opt; btn.onclick=()=>handleAnswer(btn,q,opt); answers.appendChild(btn); }); $('quizProgressText').textContent=`${Math.min(state.quizIndex+1,state.quizSet.length)} / ${state.quizSet.length}`; $('quizProgressBar').style.width=`${state.quizSet.length ? (state.quizIndex/state.quizSet.length)*100 : 0}%`; }
+function handleAnswer(button,q,selected){ const isCorrect=selected===q.answer; [...document.querySelectorAll('#quizAnswers .answer-btn')].forEach(btn=>{ btn.disabled=true; if(btn.textContent===q.answer) btn.classList.add('correct'); else if(btn===button) btn.classList.add('wrong'); }); recordQuizResult(q,isCorrect); const fb=$('quizFeedback'); fb.classList.remove('hidden'); fb.innerHTML=isCorrect ? `<strong>Correct.</strong> ${q.term} means: ${q.def}` : `<strong>Not quite.</strong> ${q.term} means: ${q.def}`; $('quizProgressBar').style.width=`${state.quizSet.length ? ((state.quizIndex+1)/state.quizSet.length)*100 : 0}%`; }
+function nextQuizQuestion(){ if(state.quizIndex < state.quizSet.length - 1){ state.quizIndex++; renderQuizQuestion(); } else { $('quizQuestion').textContent='Quiz set complete.'; $('quizAnswers').innerHTML='<div class="feedback">Use review mode to inspect weak areas, or press redo wrong questions to practise missed items again.</div>'; $('quizFeedback').classList.add('hidden'); } }
+function redoWrongQuestions(){ const wrong=uniqueWrong(state.session.wrongQuestions).filter(q => state.selectedTopic==='All' || q.topic===state.selectedTopic); state.quizSet=buildQuizSet(wrong); state.quizIndex=0; state.wrongRedoMode=true; document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); $('quizView').classList.add('active'); state.currentMode='quiz'; renderModeButtons(); if(!wrong.length){ $('quizTopicBadge').textContent='Redo set'; $('quizQuestion').textContent='No wrong questions to redo for this topic.'; $('quizAnswers').innerHTML=''; $('quizFeedback').classList.add('hidden'); $('quizProgressText').textContent='0 / 0'; $('quizProgressBar').style.width='0%'; } else { renderQuizQuestion(); } if(window.innerWidth <= 980) closeSidebar(); }
+function initFlashcards(){ state.flashSet=shuffle(getFilteredCards()); state.flashIndex=0; renderFlashcard(); }
+function renderFlashcard(){ const card=state.flashSet[state.flashIndex]; if(!card) return; $('flashcard').classList.remove('flipped'); $('flashTopic').textContent=card.topic; $('flashFront').textContent=card.term; $('flashBack').textContent=card.def; $('flashProgressText').textContent=`${state.flashIndex+1} / ${state.flashSet.length}`; $('flashProgressBar').style.width=`${((state.flashIndex+1)/state.flashSet.length)*100}%`; }
+function initWritten(){ state.writtenSet=shuffle(writtenPrompts.filter(p=>state.selectedTopic==='All'||p.topic===state.selectedTopic)); if(!state.writtenSet.length) state.writtenSet=shuffle(writtenPrompts); state.writtenIndex=0; renderWritten(); }
+function renderWritten(){ const item=state.writtenSet[state.writtenIndex]; if(!item) return; $('writtenTopicBadge').textContent=item.topic; $('writtenPrompt').textContent=item.prompt; $('writtenAnswer').value=''; $('writtenRubric').innerHTML=item.rubric.map(r=>`<div class="rubric-item">${r}</div>`).join(''); }
+function saveWritten(){ const item=state.writtenSet[state.writtenIndex]; const text=$('writtenAnswer').value.trim(); if(!text) return; state.session.writtenResponses.push({ topic:item.topic, prompt:item.prompt, response:text, savedAt:new Date().toISOString() }); updateStats(); alert('Written response saved in this session. Export JSON to keep it.'); }
+function renderReview(){ const reviewList=$('reviewList'); const wrong=uniqueWrong(state.session.wrongQuestions).filter(q => state.selectedTopic==='All' || q.topic===state.selectedTopic); reviewList.innerHTML = wrong.length ? wrong.map(q=>`<div class="review-item"><strong>${q.term}</strong><div class="mini-note">${q.topic}</div><p>${q.def}</p></div>`).join('') : '<div class="review-item">No weak-area questions stored yet. Do some quiz questions first.</div>'; const historyList=$('historyList'); historyList.innerHTML = state.session.history.length ? state.session.history.slice().reverse().map(h=>`<div class="history-item"><strong>${new Date(h.date).toLocaleString()}</strong><div class="mini-note">Answered: ${h.answered}, Accuracy: ${h.accuracy}%, Wrong bank: ${h.wrongCount}, Written responses: ${h.writtenCount}</div></div>`).join('') : '<div class="history-item">No imported or saved history snapshots yet. Export a JSON file after studying, then import it later to continue tracking.</div>'; }
+function updateStats(){ const answered=state.session.answered; const accuracy=answered ? Math.round((state.session.correct / answered) * 100) : 0; const wrongCount=uniqueWrong(state.session.wrongQuestions).length; $('statAnswered').textContent=answered; $('statAccuracy').textContent=accuracy+'%'; $('statWrong').textContent=wrongCount; $('statWritten').textContent=state.session.writtenResponses.length; const topicEntries=Object.values(state.session.topicStats); const mastery=topicEntries.length ? Math.round(topicEntries.reduce((sum,t)=>sum + (t.answered ? (t.correct/t.answered) : 0), 0) / topicEntries.length * 100) : 0; $('topicProgressText').textContent=mastery+'%'; $('topicProgressBar').style.width=mastery+'%'; }
+function exportResults(){ const answered=state.session.answered; const accuracy=answered ? Math.round((state.session.correct / answered) * 100) : 0; const snapshot={ date:new Date().toISOString(), answered, accuracy, wrongCount:uniqueWrong(state.session.wrongQuestions).length, writtenCount:state.session.writtenResponses.length }; state.session.history.push(snapshot); const payload={ exportedAt:new Date().toISOString(), selectedTopic:state.selectedTopic, stats:{ answered:state.session.answered, correct:state.session.correct, wrongUnique:uniqueWrong(state.session.wrongQuestions).length, accuracy }, topicStats:state.session.topicStats, wrongQuestions:uniqueWrong(state.session.wrongQuestions), writtenResponses:state.session.writtenResponses, history:state.session.history }; const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='science-study-results.json'; a.click(); URL.revokeObjectURL(a.href); if(state.currentMode==='review') renderReview(); }
+function importResults(file){ const reader=new FileReader(); reader.onload=e=>{ try{ const data=JSON.parse(e.target.result); state.session.topicStats=data.topicStats||{}; state.session.wrongQuestions=data.wrongQuestions||[]; state.session.writtenResponses=data.writtenResponses||[]; state.session.history=data.history||[]; state.session.answered=data.stats?.answered||0; state.session.correct=data.stats?.correct||0; updateStats(); renderReview(); alert('Results imported successfully.'); }catch(err){ alert('That file could not be read as a valid study-results JSON file.'); } }; reader.readAsText(file); }
+function resetSession(){ state.session={ answered:0, correct:0, wrongQuestions:[], writtenResponses:[], topicStats:{}, history:[] }; updateStats(); renderReview(); }
+function openSidebar(){ $('sidebar').classList.remove('closed'); $('sidebar').classList.add('open-mobile'); if(window.innerWidth <= 980){ $('overlay').classList.add('show'); } $('mainArea').classList.remove('expanded'); }
+function closeSidebar(){ $('sidebar').classList.add('closed'); $('sidebar').classList.remove('open-mobile'); $('overlay').classList.remove('show'); $('mainArea').classList.add('expanded'); }
+function toggleSidebar(){ const mobile = window.innerWidth <= 980; if(mobile){ $('sidebar').classList.contains('open-mobile') ? closeSidebar() : openSidebar(); } else { $('sidebar').classList.contains('closed') ? openSidebar() : closeSidebar(); } }
+
+$('menuToggle').onclick = toggleSidebar; $('overlay').onclick = closeSidebar; $('themeToggle').onclick = () => { const root=document.documentElement; const dark=root.getAttribute('data-theme')==='dark'; root.setAttribute('data-theme', dark ? 'light' : 'dark'); $('themeToggle').textContent = dark ? '🌙' : '☀️'; };
+$('nextQuizBtn').onclick = nextQuizQuestion; $('shuffleQuizBtn').onclick = () => initQuiz(); $('redoWrongBtn').onclick = redoWrongQuestions; $('flashcard').onclick = () => $('flashcard').classList.toggle('flipped'); $('flipFlashBtn').onclick = () => $('flashcard').classList.toggle('flipped'); $('nextFlashBtn').onclick = () => { if(state.flashIndex < state.flashSet.length - 1) state.flashIndex++; renderFlashcard(); }; $('prevFlashBtn').onclick = () => { if(state.flashIndex > 0) state.flashIndex--; renderFlashcard(); }; $('nextWrittenBtn').onclick = () => { if(state.writtenIndex < state.writtenSet.length - 1) state.writtenIndex++; else state.writtenIndex = 0; renderWritten(); }; $('saveWrittenBtn').onclick = saveWritten; $('exportBtn').onclick = exportResults; $('importFile').addEventListener('change', e => { if(e.target.files[0]) importResults(e.target.files[0]); }); $('resetSessionBtn').onclick = resetSession; document.querySelectorAll('[data-open-mode]').forEach(btn => btn.onclick = () => openView(btn.dataset.openMode));
+window.addEventListener('resize', () => { if(window.innerWidth > 980){ $('overlay').classList.remove('show'); $('sidebar').classList.remove('open-mobile'); } else { $('mainArea').classList.add('expanded'); $('sidebar').classList.add('closed'); } });
+renderTopicButtons(); renderModeButtons(); updateTopicSummary(); renderKnowledge(); updateStats(); openView('home'); if(window.innerWidth <= 980){ closeSidebar(); }
+</script>
+</body>
+</html>
